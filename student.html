@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Ученик — Мои задачи</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #22263a;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --gold: #ffd700;
+    --green: #4ade80;
+    --text: #e8eaf6;
+    --muted: #8b90a0;
+    --radius: 14px;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #4a2c8a, #6c63ff);
+    padding: 20px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(108,99,255,0.3);
+  }
+  header h1 { font-size: 1.3rem; font-weight: 700; }
+  header span { font-size: 0.82rem; opacity: 0.8; }
+
+  .stars-badge {
+    background: rgba(255,215,0,0.15);
+    border: 1px solid rgba(255,215,0,0.4);
+    border-radius: 50px;
+    padding: 6px 14px;
+    font-weight: 800; font-size: 1rem; color: var(--gold);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .container { max-width: 700px; margin: 0 auto; padding: 20px 16px 80px; }
+
+  /* Stars Hero */
+  .stars-hero {
+    background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(255,101,132,0.1));
+    border: 1px solid rgba(108,99,255,0.25);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .stars-hero .big-star { font-size: 3rem; margin-bottom: 4px; }
+  .stars-hero .count { font-size: 2.5rem; font-weight: 900; color: var(--gold); }
+  .stars-hero .label { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+  .star-row { display: flex; justify-content: center; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
+  .star-icon { font-size: 1.3rem; filter: drop-shadow(0 0 4px rgba(255,215,0,0.6)); }
+
+  /* Progress */
+  .progress-section { margin-bottom: 24px; }
+  .prog-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .prog-card { background: var(--card); border-radius: var(--radius); padding: 16px; text-align: center; }
+  .prog-card .label { font-size: 0.73rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .prog-card .value { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+  .prog-card .sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+  .prog-bar-wrap { background: var(--card); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
+  .prog-bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+  .prog-bar { height: 10px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+  .prog-bar-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+  .prog-bar-fill.today { background: linear-gradient(90deg, #4ade80, #22c55e); }
+  .prog-bar-fill.all { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+
+  /* Filter tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    padding: 7px 16px; border-radius: 50px; font-size: 0.83rem; font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.1); background: transparent; color: var(--muted);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* Task card */
+  .task-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    border-left: 3px solid var(--accent);
+    transition: transform 0.15s;
+  }
+  .task-card.done { border-left-color: var(--green); }
+  .task-card:hover { transform: translateX(2px); }
+  .task-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .task-title { font-weight: 700; font-size: 1rem; flex: 1; }
+  .task-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .badge {
+    font-size: 0.7rem; padding: 3px 9px; border-radius: 50px; font-weight: 600;
+    background: rgba(108,99,255,0.18); color: var(--accent);
+  }
+  .badge.week { background: rgba(255,101,132,0.15); color: var(--accent2); }
+  .badge.done { background: rgba(74,222,128,0.15); color: var(--green); }
+  .task-desc { font-size: 0.85rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .teacher-note { font-size: 0.82rem; color: var(--muted); margin-top: 6px; font-style: italic; border-left: 2px solid var(--accent); padding-left: 8px; }
+  .task-img { max-width: 100%; border-radius: 8px; margin-top: 10px; max-height: 180px; object-fit: cover; }
+
+  /* Complete form */
+  .complete-form {
+    margin-top: 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  .complete-form textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    font-family: var(--font);
+    resize: none;
+    margin-bottom: 10px;
+  }
+  .complete-form textarea:focus { outline: none; border-color: var(--accent); }
+
+  .upload-mini {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .upload-mini label {
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 0.8rem;
+    color: var(--accent);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .upload-mini input { display: none; }
+  .upload-mini span { font-size: 0.78rem; color: var(--muted); }
+  .mini-preview { max-height: 60px; border-radius: 6px; display: none; }
+
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border: none; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s, transform 0.1s; font-family: var(--font); }
+  .btn:active { transform: scale(0.97); }
+  .btn-success { background: linear-gradient(135deg, #4ade80, #22c55e); color: #1a1d27; }
+  .btn-undo { background: rgba(255,101,132,0.15); color: var(--accent2); border: 1px solid rgba(255,101,132,0.3); font-size: 0.8rem; padding: 7px 14px; }
+  .btn-toggle { background: rgba(108,99,255,0.12); color: var(--accent); border: 1px solid rgba(108,99,255,0.25); }
+
+  .done-info { margin-top: 10px; background: rgba(74,222,128,0.07); border: 1px solid rgba(74,222,128,0.2); border-radius: 10px; padding: 10px 12px; font-size: 0.83rem; }
+  .done-info .di-label { color: var(--green); font-weight: 700; font-size: 0.75rem; margin-bottom: 4px; }
+  .done-info img { max-width: 100%; border-radius: 8px; margin-top: 8px; max-height: 150px; object-fit: cover; }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 0.9rem; }
+  .empty .ei { font-size: 2.5rem; margin-bottom: 10px; display: block; opacity: 0.4; }
+
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; padding: 10px 22px; border-radius: 50px; font-size: 0.85rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 999; }
+  #toast.show { opacity: 1; }
+  #toast.star { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #1a1d27; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🎓 Мои задачи</h1>
+    <span>Панель ученика</span>
+  </div>
+  <div class="stars-badge">⭐ <span id="starCount">0</span></div>
+</header>
+
+<div class="container">
+
+  <!-- Stars Hero -->
+  <div class="stars-hero">
+    <div class="big-star">⭐</div>
+    <div class="count" id="heroStars">0</div>
+    <div class="label">звёзд заработано</div>
+    <div class="star-row" id="starRow"></div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-section">
+    <div class="prog-cards">
+      <div class="prog-card">
+        <div class="label">Сегодня</div>
+        <div class="value" id="todayDone">0/0</div>
+        <div class="sub">выполнено</div>
+      </div>
+      <div class="prog-card">
+        <div class="label">Всего</div>
+        <div class="value" id="allDone">0/0</div>
+        <div class="sub">всех задач</div>
+      </div>
+    </div>
+    <div class="prog-bar-wrap">
+      <div class="prog-bar-label"><span>🌅 Сегодня</span><span id="todayPct">0%</span></div>
+      <div class="prog-bar"><div class="prog-bar-fill today" id="todayFill" style="width:0%"></div></div>
+    </div>
+    <div class="prog-bar-wrap">
+      <div class="prog-bar-label"><span>📊 Общий прогресс</span><span id="allPct">0%</span></div>
+      <div class="prog-bar"><div class="prog-bar-fill all" id="allFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="tabs">
+    <button class="tab active" onclick="filterTasks('all', this)">Все</button>
+    <button class="tab" onclick="filterTasks('day', this)">День</button>
+    <button class="tab" onclick="filterTasks('week', this)">Неделя</button>
+    <button class="tab" onclick="filterTasks('pending', this)">⏳ Ожидают</button>
+  </div>
+
+  <div id="taskList"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let currentFilter = 'all';
+let openForms = {};
+let imageFiles = {};
+
+function filterTasks(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  loadTasks();
+}
+
+function toggleForm(id) {
+  openForms[id] = !openForms[id];
+  loadTasks();
+}
+
+function onImageChange(id, input) {
+  imageFiles[id] = input.files[0];
+  const span = document.getElementById(`fname-${id}`);
+  const img = document.getElementById(`fimg-${id}`);
+  if (imageFiles[id]) {
+    span.textContent = imageFiles[id].name;
+    img.src = URL.createObjectURL(imageFiles[id]);
+    img.style.display = 'block';
+  }
+}
+
+async function completeTask(id) {
+  const comment = document.getElementById(`comment-${id}`).value;
+  const fd = new FormData();
+  fd.append('comment', comment);
+  if (imageFiles[id]) fd.append('file', imageFiles[id]);
+
+  await fetch(`/api/tasks/${id}/complete`, { method: 'POST', body: fd });
+  delete imageFiles[id];
+  openForms[id] = false;
+  showToast('⭐ Задача выполнена! +1 звезда', true);
+  loadTasks();
+  loadProgress();
+}
+
+async function uncompleteTask(id) {
+  if (!confirm('Отменить выполнение задачи? Вы потеряете 1 звезду.')) return;
+  await fetch(`/api/tasks/${id}/uncomplete`, { method: 'POST' });
+  showToast('❌ Выполнение отменено. -1 звезда');
+  loadTasks();
+  loadProgress();
+}
+
+async function loadTasks() {
+  let url = '/api/tasks';
+  if (currentFilter === 'day' || currentFilter === 'week') url += `?period=${currentFilter}`;
+  const res = await fetch(url);
+  let tasks = await res.json();
+  if (currentFilter === 'pending') tasks = tasks.filter(t => !t.done);
+
+  const list = document.getElementById('taskList');
+  if (!tasks.length) {
+    list.innerHTML = '<div class="empty"><span class="ei">🎉</span>Всё выполнено или задач нет!</div>';
+    return;
+  }
+
+  list.innerHTML = tasks.map(t => {
+    const showForm = openForms[t.id];
+    return `
+    <div class="task-card ${t.done ? 'done' : ''}">
+      <div class="task-header">
+        <div style="flex:1">
+          <div class="task-title">${t.title}</div>
+          <div class="task-meta">
+            <span class="badge ${t.period === 'week' ? 'week' : ''}">${t.period === 'day' ? '📅 День' : '📆 Неделя'}</span>
+            ${t.due_date ? `<span class="badge">📌 ${t.due_date}</span>` : ''}
+            ${t.done ? '<span class="badge done">✅ Готово</span>' : '<span class="badge">⏳ Ожидает</span>'}
+          </div>
+        </div>
+      </div>
+      ${t.description ? `<div class="task-desc">${t.description}</div>` : ''}
+      ${t.teacher_comment ? `<div class="teacher-note">💬 Учитель: ${t.teacher_comment}</div>` : ''}
+      ${t.image_url ? `<img class="task-img" src="${t.image_url}" alt=""/>` : ''}
+
+      ${t.done ? `
+        <div class="done-info">
+          <div class="di-label">✅ Выполнено</div>
+          ${t.student_comment ? `<div>${t.student_comment}</div>` : ''}
+          ${t.student_image_url ? `<img src="${t.student_image_url}" alt=""/>` : ''}
+        </div>
+        <div style="margin-top:10px">
+          <button class="btn btn-undo" onclick="uncompleteTask(${t.id})">↩️ Отменить</button>
+        </div>
+      ` : `
+        ${showForm ? `
+        <div class="complete-form">
+          <textarea id="comment-${t.id}" rows="2" placeholder="Комментарий к выполнению (необязательно)..."></textarea>
+          <div class="upload-mini">
+            <label for="file-${t.id}">📎 Прикрепить фото</label>
+            <input type="file" id="file-${t.id}" accept="image/*" onchange="onImageChange(${t.id}, this)"/>
+            <span id="fname-${t.id}">Файл не выбран</span>
+            <img id="fimg-${t.id}" class="mini-preview" src="" alt=""/>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-success" onclick="completeTask(${t.id})">✅ Выполнено!</button>
+            <button class="btn btn-undo" onclick="toggleForm(${t.id})">Отмена</button>
+          </div>
+        </div>
+        ` : `
+        <div style="margin-top:10px">
+          <button class="btn btn-toggle" onclick="toggleForm(${t.id})">✏️ Отметить выполненным</button>
+        </div>
+        `}
+      `}
+    </div>`;
+  }).join('');
+}
+
+async function loadProgress() {
+  const [prog, stars] = await Promise.all([
+    fetch('/api/progress').then(r => r.json()),
+    fetch('/api/stars').then(r => r.json())
+  ]);
+
+  document.getElementById('todayDone').textContent = `${prog.today_done}/${prog.today_total}`;
+  document.getElementById('allDone').textContent = `${prog.done_all}/${prog.total}`;
+
+  const todayPct = prog.today_total ? Math.round(prog.today_done / prog.today_total * 100) : 0;
+  const allPct = prog.total ? Math.round(prog.done_all / prog.total * 100) : 0;
+
+  document.getElementById('todayPct').textContent = `${todayPct}%`;
+  document.getElementById('todayFill').style.width = `${todayPct}%`;
+  document.getElementById('allPct').textContent = `${allPct}%`;
+  document.getElementById('allFill').style.width = `${allPct}%`;
+
+  const total = Math.max(0, stars.total);
+  document.getElementById('starCount').textContent = total;
+  document.getElementById('heroStars').textContent = total;
+
+  const row = document.getElementById('starRow');
+  const display = Math.min(total, 20);
+  row.innerHTML = Array(display).fill('<span class="star-icon">⭐</span>').join('');
+}
+
+function showToast(msg, isStar = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isStar ? 'show star' : 'show';
+  setTimeout(() => t.className = '', 2800);
+}
+
+loadTasks();
+loadProgress();
+setInterval(() => { loadTasks(); loadProgress(); }, 15000);
+</script>
+</body>
+</html>
